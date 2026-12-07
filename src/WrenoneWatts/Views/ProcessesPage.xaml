@@ -1,0 +1,161 @@
+<Page
+    x:Class="WrenoneWatts.Views.ProcessesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:WrenoneWatts.Controls"
+    xmlns:vm="using:WrenoneWatts.ViewModels"
+    mc:Ignorable="d">
+    <Page.Resources>
+        <converters:BoolToVisibilityConverter x:Key="InvertedBoolToVisibilityConverter" Invert="True" xmlns:converters="using:WrenoneWatts.Converters" />
+    </Page.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="24,16,24,24" RowSpacing="16">
+        <!-- Header -->
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <StackPanel Spacing="4">
+                <TextBlock Text="Processes"
+                           FontSize="28"
+                           FontWeight="SemiBold"
+                           FontFamily="Segoe UI Variable Display" />
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{x:Bind ViewModel.TotalProcesses, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='Processes: {0}'}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" VerticalAlignment="Center" />
+                    <TextBlock Text="{x:Bind ViewModel.TotalThreads, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='Threads: {0}'}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" VerticalAlignment="Center" />
+                    <TextBlock Text="{x:Bind ViewModel.TotalHandles, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='Handles: {0}'}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" VerticalAlignment="Center" />
+                    <controls:InfoHint Title="OS Scheduler &amp; Resource Counts"
+                                       Text="Live count of running Windows processes, active kernel threads, and open OS object handles (files, registry keys, sockets, synchronization primitives)." />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- End Task Action Button -->
+            <Button Grid.Column="1"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Content="End Task"
+                    Style="{StaticResource AccentButtonStyle}"
+                    ToolTipService.ToolTip="Terminate the currently selected process in the table below"
+                    Command="{x:Bind ViewModel.EndTaskCommand}"
+                    CommandParameter="{x:Bind ViewModel.SelectedProcess, Mode=OneWay}"
+                    IsEnabled="{x:Bind ViewModel.HasSelectedProcess, Mode=OneWay}" />
+        </Grid>
+
+        <!-- Search / Sort & Status Banner -->
+        <Grid Grid.Row="1" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <TextBox PlaceholderText="Search process name or PID..."
+                     Text="{x:Bind ViewModel.SearchFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Text="Sort by:" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                <controls:InfoHint Title="Process Ranking Mode"
+                                   Text="Order running applications by estimated wattage share, CPU load, physical memory footprint, disk I/O rate, process name, or PID." />
+                <ComboBox Width="170"
+                          ItemsSource="{x:Bind ViewModel.SortModes}"
+                          SelectedItem="{x:Bind ViewModel.SelectedSortMode, Mode=TwoWay}" />
+            </StackPanel>
+
+            <Grid Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                           Foreground="{ThemeResource PulseAccentPrimaryBrush}"
+                           FontWeight="Medium"
+                           TextTrimming="CharacterEllipsis"
+                           ToolTipService.ToolTip="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                           Visibility="{x:Bind ViewModel.IsStatusError, Mode=OneWay, Converter={StaticResource InvertedBoolToVisibilityConverter}}" />
+                <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                           Foreground="{ThemeResource PulseDangerBrush}"
+                           FontWeight="Medium"
+                           TextTrimming="CharacterEllipsis"
+                           ToolTipService.ToolTip="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                           Visibility="{x:Bind ViewModel.IsStatusError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+            </Grid>
+        </Grid>
+
+        <!-- Process List Card -->
+        <Border Grid.Row="2"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="8">
+            <ListView ItemsSource="{x:Bind ViewModel.ProcessItems, Mode=OneWay}"
+                      SelectedItem="{x:Bind ViewModel.SelectedProcess, Mode=TwoWay}"
+                      SelectionMode="Single">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="0" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.Header>
+                    <Grid Padding="12,10" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2.1*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="0.85*" />
+                            <ColumnDefinition Width="0.85*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="0.75*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Process Name" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="3" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock Text="Est. Power" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                            <controls:InfoHint Title="Attributed Process Power" Text="Estimated share of active CPU package + GPU board + disk I/O power attributable to this process (hover a row to see its executable path)." />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="3" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock Text="CPU %" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                            <controls:InfoHint Title="CPU Utilization Share" Text="Percentage of total system logical CPU time consumed by this process." />
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="3" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock Text="GPU %" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                            <controls:InfoHint Title="Per-Process GPU Load" Text="Real-time WDDM GPU engine utilization mapped via pid_* performance counters." />
+                        </StackPanel>
+                        <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="3" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock Text="Memory" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                            <controls:InfoHint Title="Working Set RAM" Text="Physical DRAM currently mapped and resident for this process." />
+                        </StackPanel>
+                        <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="3" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock Text="Disk I/O" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                            <controls:InfoHint Title="Process Storage I/O" Text="Combined read + write byte rate generated by this process." />
+                        </StackPanel>
+                        <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="3" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock Text="PID" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                            <controls:InfoHint Title="Process Identifier" Text="Unique Windows kernel process ID (PID)." />
+                        </StackPanel>
+                    </Grid>
+                </ListView.Header>
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ProcessDisplayItem">
+                        <Grid Padding="12,8" ToolTipService.ToolTip="{x:Bind FilePath, Mode=OneWay}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2.1*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="0.85*" />
+                                <ColumnDefinition Width="0.85*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="0.75*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Bind Name, Mode=OneWay}" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                            <TextBlock Grid.Column="1" Text="{x:Bind WattsText, Mode=OneWay}" HorizontalAlignment="Right" FontWeight="Bold" Foreground="{ThemeResource PulseWarningBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{x:Bind CpuText, Mode=OneWay}" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource PulseAccentPrimaryBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="3" Text="{x:Bind GpuText, Mode=OneWay}" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource PulseEmeraldBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="4" Text="{x:Bind RamText, Mode=OneWay}" HorizontalAlignment="Right" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="5" Text="{x:Bind DiskText, Mode=OneWay}" HorizontalAlignment="Right" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="6" Text="{x:Bind ProcessId}" HorizontalAlignment="Right" Foreground="{ThemeResource TextFillColorTertiaryBrush}" VerticalAlignment="Center" />
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Border>
+    </Grid>
+</Page>

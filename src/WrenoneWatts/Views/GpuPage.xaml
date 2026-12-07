@@ -1,0 +1,257 @@
+<Page
+    x:Class="WrenoneWatts.Views.GpuPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:WrenoneWatts.Controls"
+    xmlns:lvc="using:LiveChartsCore.SkiaSharpView.WinUI"
+    mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,16,24,24">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="20">
+            <!-- Header -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="GPU"
+                           FontSize="28"
+                           FontWeight="SemiBold"
+                           FontFamily="Segoe UI Variable Display" />
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{x:Bind ViewModel.GpuName, Mode=OneWay}"
+                               FontSize="15"
+                               FontWeight="Medium"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               TextTrimming="CharacterEllipsis" />
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="12"
+                                Visibility="{x:Bind ViewModel.DriverVersion, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <TextBlock Text="•" Foreground="{ThemeResource TextFillColorTertiaryBrush}" VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Bind ViewModel.DriverVersion, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}Driver: {0}'}"
+                                   FontSize="14"
+                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Row 1: Chart & Hardware Shunt Sensors -->
+            <Grid Grid.Row="1" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2.2*" />
+                    <ColumnDefinition Width="1.1*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- 60s GPU Area Chart -->
+                <Border Grid.Column="0"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="16">
+                    <Grid RowDefinitions="Auto,*">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,0,0,12">
+                            <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left" ColumnSpacing="6" VerticalAlignment="Center">
+                                <TextBlock Text="Active GPU Compute &amp; 3D Utilization (60s)" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                <controls:InfoHint Grid.Column="1" Title="Peak GPU Engine Utilization" Text="60-second timeline combining Windows GPU engine counters and NVML/ADL hardware utilization across 3D, Compute, Video, and Copy engines." />
+                            </Grid>
+                            <TextBlock Grid.Column="1"
+                                       Text="{x:Bind ViewModel.UtilizationPercent, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0:F1}%'}"
+                                       FontWeight="Bold"
+                                       FontSize="18"
+                                       Foreground="{ThemeResource PulseEmeraldBrush}"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+
+                        <lvc:CartesianChart Grid.Row="1"
+                                            Height="200"
+                                            Background="Transparent"
+                                            Series="{x:Bind ViewModel.GpuChartSeries, Mode=OneWay}"
+                                            YAxes="{x:Bind ViewModel.YAxesPercent, Mode=OneWay}"
+                                            XAxes="{x:Bind ViewModel.XAxesHidden, Mode=OneWay}"
+                                            AnimationsSpeed="00:00:00.200" />
+                    </Grid>
+                </Border>
+
+                <!-- Hardware Sensors Stack -->
+                <Border Grid.Column="1"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="16">
+                    <StackPanel Spacing="12">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="Hardware Sensors" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
+                            <controls:InfoHint Title="GPU Shunt &amp; Clock Sensors" Text="Real-time board power, core die temperature, clock speeds, and cooler fan telemetry via LibreHardwareMonitor / NVML." />
+                        </StackPanel>
+
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="Board Power:" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="Total Graphics Board Power" Text="Electrical draw of the GPU core, GDDR/HBM memory, VRM, and board fans measured from hardware shunts or estimated from TGP load." />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.PowerText, Mode=OneWay}" FontWeight="Bold" Foreground="{ThemeResource PulseWarningBrush}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="Die Temp:" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="GPU Core Temperature" Text="Current GPU silicon die temperature measured by the on-die thermal diode." />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.TemperatureText, Mode=OneWay}" FontWeight="SemiBold" Foreground="{ThemeResource PulseWarningBrush}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="Graphics Clock:" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="GPU Shader Core Clock" Text="Current dynamic boost frequency of the graphics/compute shader cores in MHz." />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.CoreClockText, Mode=OneWay}" FontWeight="Medium" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="Memory Clock:" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="VRAM Memory Clock" Text="Operating clock speed of the dedicated video memory controller in MHz." />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.MemoryClockText, Mode=OneWay}" FontWeight="Medium" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="Cooling Fan:" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="GPU Fan Speed / Duty" Text="Graphics card cooler tachometer RPM or PWM fan percentage reported by the VBIOS fan controller." />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.FanSpeedText, Mode=OneWay}" FontWeight="Medium" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Row 2: Multi-Engine Breakdown (3D, Compute/CUDA, Video, Copy) -->
+            <Border Grid.Row="2"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="16">
+                <Grid RowDefinitions="Auto,Auto" RowSpacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="Hardware Engine Telemetry" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
+                        <controls:InfoHint Title="WDDM Multi-Engine Breakdown" Text="Individual Windows GPU scheduler engine utilization across Direct3D, compute/AI kernels, video encode/decode, and PCIe DMA transfers." />
+                    </StackPanel>
+                    <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*" ColumnSpacing="14">
+                        <Border Grid.Column="0" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="8" Padding="12,10">
+                            <StackPanel Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="3D / Graphics" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        <controls:InfoHint Title="3D Rendering Engine" Text="DirectX / Vulkan / OpenGL rasterization and desktop compositor load." />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Engine3DPercent, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0:F1}%'}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right" Foreground="{ThemeResource PulseEmeraldBrush}" />
+                                </Grid>
+                                <ProgressBar Value="{x:Bind ViewModel.Engine3DPercent, Mode=OneWay}" Minimum="0" Maximum="100" Height="6" Foreground="{ThemeResource PulseEmeraldBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="8" Padding="12,10">
+                            <StackPanel Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Compute / CUDA" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        <controls:InfoHint Title="Compute Shader / GPGPU" Text="AI/ML inference, CUDA, DirectCompute, and general-purpose GPU kernel activity." />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.EngineComputePercent, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0:F1}%'}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right" Foreground="{ThemeResource PulseAccentSecondaryBrush}" />
+                                </Grid>
+                                <ProgressBar Value="{x:Bind ViewModel.EngineComputePercent, Mode=OneWay}" Minimum="0" Maximum="100" Height="6" Foreground="{ThemeResource PulseAccentSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="8" Padding="12,10">
+                            <StackPanel Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Video Codec" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        <controls:InfoHint Title="Hardware Video Encode / Decode" Text="Fixed-function NVENC/NVDEC, VCN, or QuickSync media transcoding engines." />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.EngineVideoPercent, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0:F1}%'}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right" Foreground="{ThemeResource PulsePurpleBrush}" />
+                                </Grid>
+                                <ProgressBar Value="{x:Bind ViewModel.EngineVideoPercent, Mode=OneWay}" Minimum="0" Maximum="100" Height="6" Foreground="{ThemeResource PulsePurpleBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="3" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="8" Padding="12,10">
+                            <StackPanel Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="DMA Copy" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        <controls:InfoHint Title="Async PCIe DMA Copy Engine" Text="Memory copy engine transferring textures and buffers between system RAM and GPU VRAM." />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.EngineCopyPercent, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0:F1}%'}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right" Foreground="{ThemeResource PulseWarningBrush}" />
+                                </Grid>
+                                <ProgressBar Value="{x:Bind ViewModel.EngineCopyPercent, Mode=OneWay}" Minimum="0" Maximum="100" Height="6" Foreground="{ThemeResource PulseWarningBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Row 3: Dedicated VRAM & TGP Envelope Cards -->
+            <Grid Grid.Row="3" ColumnDefinitions="*,*" ColumnSpacing="16">
+                <Border Grid.Column="0"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="16">
+                    <Grid RowDefinitions="Auto,Auto">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <TextBlock Text="Dedicated VRAM" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="Dedicated Video Memory" Text="Physical GPU framebuffer memory currently allocated across active games, browsers, and compositor surfaces." />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1"
+                                       Text="{x:Bind ViewModel.VramText, Mode=OneWay}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{ThemeResource PulseEmeraldBrush}"
+                                       HorizontalAlignment="Right"
+                                       TextTrimming="CharacterEllipsis" />
+                        </Grid>
+
+                        <ProgressBar Grid.Row="1"
+                                     Value="{x:Bind ViewModel.VramUsagePercent, Mode=OneWay}"
+                                     Minimum="0"
+                                     Maximum="100"
+                                     Height="10"
+                                     CornerRadius="5"
+                                     Foreground="{ThemeResource PulseEmeraldBrush}" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="1"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="16">
+                    <Grid RowDefinitions="Auto,Auto">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <TextBlock Text="Board Power Envelope (TGP)" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="Total Graphics Power Headroom" Text="Current GPU board draw compared against your GPU's rated Total Graphics Power (TGP) design limit." />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1"
+                                       Text="{x:Bind ViewModel.TdpEnvelopeText, Mode=OneWay}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{ThemeResource PulseWarningBrush}"
+                                       HorizontalAlignment="Right"
+                                       TextTrimming="CharacterEllipsis" />
+                        </Grid>
+
+                        <ProgressBar Grid.Row="1"
+                                     Value="{x:Bind ViewModel.TdpLoadPercent, Mode=OneWay}"
+                                     Minimum="0"
+                                     Maximum="100"
+                                     Height="10"
+                                     CornerRadius="5"
+                                     Foreground="{ThemeResource PulseWarningBrush}" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+</Page>

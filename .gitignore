@@ -1,0 +1,27 @@
+# Build & IDE artifacts
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.cache
+TestResults/
+*.trx
+*.coverage
+
+# Release / Publish / Staging bundles
+publish/
+dist/
+InstallerOutput/
+
+# Local tools, screenshots & test dumps
+dotnet-install.ps1
+screenshots_verified/
+media/
+*.log
+*.db
+*.db-wal
+*.db-shm
+
+# Personal documents kept outside repo scope
+mrs_ahmad*

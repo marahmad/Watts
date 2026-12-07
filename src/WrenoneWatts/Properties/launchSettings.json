@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Wrenone Watts (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "Wrenone Watts (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
