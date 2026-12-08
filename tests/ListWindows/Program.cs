@@ -41,14 +41,14 @@ class Program
 
     static void Main()
     {
-        var procs = Process.GetProcessesByName("WrenoneWatts");
+        var procs = Process.GetProcessesByName("Watts");
         if (procs.Length == 0)
         {
-            Console.WriteLine("No WrenoneWatts process found!");
+            Console.WriteLine("No Watts process found!");
             return;
         }
 
-        Console.WriteLine($"Looking for WrenoneWatts PID {procs[0].Id}...");
+        Console.WriteLine($"Looking for Watts PID {procs[0].Id}...");
         int count = 0;
         EnumWindows((hWnd, lParam) =>
         {
@@ -63,7 +63,7 @@ class Program
             string title = sbTitle.ToString();
             string cls = sbClass.ToString();
 
-            if (pid == procs[0].Id || title.Contains("Wrenone", StringComparison.OrdinalIgnoreCase) || count < 10)
+            if (pid == procs[0].Id || title.Contains("Watts", StringComparison.OrdinalIgnoreCase) || count < 10)
             {
                 Console.WriteLine($"HWND: 0x{hWnd.ToInt64():X} | PID: {pid} | Class: '{cls}' | Title: '{title}' | Vis: {vis} | Rect: [{r.Left},{r.Top},{r.Right},{r.Bottom}]");
                 count++;

@@ -2,21 +2,21 @@
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$exePath = if (-not [string]::IsNullOrWhiteSpace($env:WATTS_EXE_PATH)) { $env:WATTS_EXE_PATH } else { Join-Path $repoRoot "publish\win-x64\WrenoneWatts.exe" }
+$exePath = if (-not [string]::IsNullOrWhiteSpace($env:WATTS_EXE_PATH)) { $env:WATTS_EXE_PATH } else { Join-Path $repoRoot "publish\win-x64\Watts.exe" }
 
 if (-not (Test-Path $exePath)) {
     throw "Executable not found at $exePath. Run scripts\package-release.ps1 first or set WATTS_EXE_PATH."
 }
 
 Write-Host "========================================================="
-Write-Host " STARTING WRENONE WATTS LOAD & BENCHMARK SUITE"
+Write-Host " STARTING WATTS LOAD & BENCHMARK SUITE"
 Write-Host "========================================================="
 
-# Kill any existing WrenoneWatts process to start from clean state
-Get-Process WrenoneWatts -ErrorAction SilentlyContinue | Stop-Process -Force
+# Kill any existing Watts process to start from clean state
+Get-Process Watts -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Seconds 1
 
-# Launch Wrenone Watts in standard UI mode
+# Launch Watts in standard UI mode
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = $exePath
 $psi.WorkingDirectory = [System.IO.Path]::GetDirectoryName($exePath)
@@ -25,17 +25,17 @@ $jobs = @()
 
 try {
 
-Write-Host "Launched Wrenone Watts PID: $($appProc.Id)"
+Write-Host "Launched Watts PID: $($appProc.Id)"
 Start-Sleep -Seconds 4
 
 # Check window existence
 $topProc = Get-Process -Id $appProc.Id -ErrorAction SilentlyContinue
 if (!$topProc) {
-    Write-Host "FATAL: Wrenone Watts process exited immediately!"
+    Write-Host "FATAL: Watts process exited immediately!"
     exit 1
 }
 
-Write-Host "Wrenone Watts running. MainWindowHandle: 0x$($topProc.MainWindowHandle.ToString('X'))"
+Write-Host "Watts running. MainWindowHandle: 0x$($topProc.MainWindowHandle.ToString('X'))"
 
 # Function to sample system metrics
 function Get-SystemMetrics {
@@ -46,7 +46,7 @@ function Get-SystemMetrics {
     $usedMb = $totalMb - $availMb
     $usedPct = ($usedMb / $totalMb) * 100
 
-    $pm = Get-Process WrenoneWatts -ErrorAction SilentlyContinue
+    $pm = Get-Process Watts -ErrorAction SilentlyContinue
     $pmCpu = if ($pm) { $pm.CPU } else { 0 }
     $pmWs = if ($pm) { [Math]::Round($pm.WorkingSet64 / 1MB, 1) } else { 0 }
 
@@ -116,22 +116,22 @@ for ($i = 0; $i -lt 5; $i++) {
 $avgCoolSysCpu = ($cooldownSamples | Measure-Object -Property SystemCpu -Average).Average
 
 # 4. MEASURE APP CPU USAGE PERCENTAGE OVER 5 SECONDS
-Write-Host "`n--- MEASURING WRENONE WATTS STEADY-STATE CPU USAGE ---"
-$pm1 = Get-Process WrenoneWatts -ErrorAction SilentlyContinue
+Write-Host "`n--- MEASURING WATTS STEADY-STATE CPU USAGE ---"
+$pm1 = Get-Process Watts -ErrorAction SilentlyContinue
 $t1 = [DateTime]::UtcNow
 $cpu1 = $pm1.TotalProcessorTime.TotalMilliseconds
 Start-Sleep -Seconds 5
-$pm2 = Get-Process WrenoneWatts -ErrorAction SilentlyContinue
+$pm2 = Get-Process Watts -ErrorAction SilentlyContinue
 $t2 = [DateTime]::UtcNow
 $cpu2 = $pm2.TotalProcessorTime.TotalMilliseconds
 
 $elapsedMs = ($t2 - $t1).TotalMilliseconds
 $cpuDeltaMs = $cpu2 - $cpu1
 $appCpuPercent = [Math]::Round(($cpuDeltaMs / ($elapsedMs * [Environment]::ProcessorCount)) * 100.0, 2)
-Write-Host "Wrenone Watts Measured CPU Utilization: $appCpuPercent% (Target: < 2.0%)"
-Write-Host "Wrenone Watts Final WorkingSet RAM:     $([Math]::Round($pm2.WorkingSet64 / 1MB, 1)) MB"
+Write-Host "Watts Measured CPU Utilization: $appCpuPercent% (Target: < 2.0%)"
+Write-Host "Watts Final WorkingSet RAM:     $([Math]::Round($pm2.WorkingSet64 / 1MB, 1)) MB"
 
-# Stop Wrenone Watts gracefully
+# Stop Watts gracefully
 $appProc.CloseMainWindow() | Out-Null
 Start-Sleep -Seconds 2
 if (!$appProc.HasExited) {
@@ -144,9 +144,9 @@ Write-Host "========================================================="
 Write-Host "Idle Baseline System CPU:     $([Math]::Round($avgIdleSysCpu, 1))%"
 Write-Host "Under Load System CPU:        $([Math]::Round($avgLoadSysCpu, 1))%"
 Write-Host "Cooldown System CPU:          $([Math]::Round($avgCoolSysCpu, 1))%"
-Write-Host "Wrenone Watts Idle WorkingSet: $([Math]::Round($avgIdleAppWs, 1)) MB"
-Write-Host "Wrenone Watts Load WorkingSet: $([Math]::Round($avgLoadAppWs, 1)) MB"
-Write-Host "Wrenone Watts Active CPU %:    $appCpuPercent%"
+Write-Host "Watts Idle WorkingSet: $([Math]::Round($avgIdleAppWs, 1)) MB"
+Write-Host "Watts Load WorkingSet: $([Math]::Round($avgLoadAppWs, 1)) MB"
+Write-Host "Watts Active CPU %:    $appCpuPercent%"
 Write-Host "========================================================="
 }
 finally {

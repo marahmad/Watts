@@ -1,5 +1,5 @@
 param(
-    [string]$DbPath = $(if (-not [string]::IsNullOrWhiteSpace($env:WATTS_DB_PATH)) { $env:WATTS_DB_PATH } else { Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData)) "WrenoneWatts\wrenonewatts.db" })
+    [string]$DbPath = $(if (-not [string]::IsNullOrWhiteSpace($env:WATTS_DB_PATH)) { $env:WATTS_DB_PATH } else { Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData)) "Watts\watts.db" })
 )
 
 $ErrorActionPreference = "Stop"
@@ -10,7 +10,7 @@ if (-not (Test-Path $dotnet)) {
     $dotnet = if ($dotnetCmd) { $dotnetCmd.Source } else { "dotnet" }
 }
 
-$inspectorProj = Join-Path $PSScriptRoot "WrenoneWatts.SqliteInspector\WrenoneWatts.SqliteInspector.csproj"
+$inspectorProj = Join-Path $PSScriptRoot "Watts.SqliteInspector\Watts.SqliteInspector.csproj"
 & $dotnet run --project $inspectorProj -c Release -- $DbPath
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE

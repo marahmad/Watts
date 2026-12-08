@@ -23,7 +23,7 @@ jobs:
           dotnet-version: '9.0.x'
 
       - name: Run unit & integration tests
-        run: dotnet test tests/WrenoneWatts.Tests/WrenoneWatts.Tests.csproj -c Release --nologo
+        run: dotnet test tests/Watts.Tests/Watts.Tests.csproj -c Release --nologo
 
       - name: Install Inno Setup
         run: choco install innosetup -y --no-progress
@@ -39,7 +39,7 @@ jobs:
           if ($env:GH_REF.StartsWith("refs/tags/v")) {
             $rawVersion = $env:GH_REF_NAME
           } else {
-            $csprojXml = [xml](Get-Content "src/WrenoneWatts/WrenoneWatts.csproj")
+            $csprojXml = [xml](Get-Content "src/Watts/Watts.csproj")
             $versionNode = $csprojXml.Project.PropertyGroup.Version |
               Where-Object { $_ } |
               Select-Object -First 1
@@ -76,8 +76,8 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $ver = $env:RELEASE_VERSION_CLEAN
-          $zipName = "WrenoneWatts-v$ver-win-x64-portable.zip"
-          $exeName = "WrenoneWatts-v$ver-Setup-win-x64.exe"
+          $zipName = "Watts-v$ver-win-x64-portable.zip"
+          $exeName = "Watts-v$ver-Setup-win-x64.exe"
           $expectedFiles = @(
             "dist/$zipName",
             "dist/$zipName.sha256",
@@ -112,7 +112,7 @@ jobs:
               throw "Found unexpected PDB symbols inside $zipName"
             }
             $entryNames = @($archive.Entries | ForEach-Object { $_.FullName -replace '\\', '/' })
-            foreach ($required in @("WrenoneWatts.exe", "resources.pri", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md")) {
+            foreach ($required in @("Watts.exe", "resources.pri", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md")) {
               if ($required -notin $entryNames) {
                 throw "Missing required entry '$required' in $zipName"
               }
@@ -125,7 +125,7 @@ jobs:
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: WrenoneWatts-win-x64-release
+          name: Watts-win-x64-release
           path: |
             dist/*.zip
             dist/*.zip.sha256

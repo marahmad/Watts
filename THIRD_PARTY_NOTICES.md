@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-Wrenone Watts (by Wrenone) incorporates the following open-source libraries. Their respective license obligations are preserved below:
+Watts (made by Wrenone) incorporates the following open-source libraries. Their respective license obligations are preserved below:
 
 - **LibreHardwareMonitorLib** (`0.9.6`) — Licensed under the **Mozilla Public License 2.0 (MPL-2.0)**  
   Source & license: https://github.com/LibreHardwareMonitor/LibreHardwareMonitor

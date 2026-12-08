@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Watts (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "Watts (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

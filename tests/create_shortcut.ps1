@@ -1,6 +1,6 @@
 param(
     [string]$OutDir = $([Environment]::GetFolderPath([Environment+SpecialFolder]::Desktop)),
-    [string]$ShortcutName = "Wrenone Watts.lnk"
+    [string]$ShortcutName = "Watts.lnk"
 )
 
 $ErrorActionPreference = "Stop"
@@ -10,7 +10,7 @@ $publishDir = Join-Path $repoRoot "publish\win-x64"
 $targetPath = if (-not [string]::IsNullOrWhiteSpace($env:WATTS_EXE_PATH)) {
     $env:WATTS_EXE_PATH
 } else {
-    Join-Path $publishDir "WrenoneWatts.exe"
+    Join-Path $publishDir "Watts.exe"
 }
 
 if (-not (Test-Path $targetPath)) {
@@ -25,7 +25,7 @@ $sc = $wsh.CreateShortcut($shortcutPath)
 $sc.TargetPath = $targetPath
 $sc.WorkingDirectory = Split-Path -Parent $targetPath
 $sc.IconLocation = "$targetPath,0"
-$sc.Description = "Wrenone Watts - System Power & Resource Monitor"
+$sc.Description = "Watts - System Power & Resource Monitor"
 $sc.Save()
 
 Write-Host "Created shortcut: $shortcutPath (Exists: $(Test-Path $shortcutPath))"

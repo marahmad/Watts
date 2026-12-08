@@ -1,8 +1,8 @@
-# Empirical QA Test Runner for Wrenone Watts
+# Empirical QA Test Runner for Watts
 $localAppData = [Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData)
-$dbPath = Join-Path $localAppData "WrenoneWatts\wrenonewatts.db"
-$logsPath = Join-Path $localAppData "WrenoneWatts\logs"
-$exportPath = Join-Path $localAppData "WrenoneWatts\exports"
+$dbPath = Join-Path $localAppData "Watts\watts.db"
+$logsPath = Join-Path $localAppData "Watts\logs"
+$exportPath = Join-Path $localAppData "Watts\exports"
 
 Write-Host "========================================================="
 Write-Host " 1. SYSTEM HARDWARE & BATTERY / AC INSPECTION"
@@ -25,7 +25,7 @@ if ($battery) {
 }
 
 Write-Host "`n========================================================="
-Write-Host " 2. WRENONE WATTS LOGS & ERRORS"
+Write-Host " 2. WATTS LOGS & ERRORS"
 Write-Host "========================================================="
 if (Test-Path $logsPath) {
     $latestLog = Get-ChildItem -Path $logsPath -Filter "*.log" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
@@ -52,7 +52,7 @@ if (-not (Test-Path $dotnetPath)) {
 }
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 if (Test-Path $dbPath) {
-    $inspectorProj = Join-Path $scriptDir "WrenoneWatts.SqliteInspector\WrenoneWatts.SqliteInspector.csproj"
+    $inspectorProj = Join-Path $scriptDir "Watts.SqliteInspector\Watts.SqliteInspector.csproj"
     & $dotnetPath run --project $inspectorProj -c Release -- $dbPath
     if ($LASTEXITCODE -ne 0) {
         throw "SqliteInspector exited with code $LASTEXITCODE"
@@ -76,19 +76,19 @@ $usedMemPct = ($usedMemMb / $totalMemMb) * 100
 Write-Host "Windows Memory: Total=$totalMemMb MB, Available=$availMb MB, Used=$usedMemMb MB ($($usedMemPct.ToString('F1'))%)"
 
 Write-Host "`n========================================================="
-Write-Host " 5. WRENONE WATTS RUNTIME FOOTPRINT TARGET CHECK"
+Write-Host " 5. WATTS RUNTIME FOOTPRINT TARGET CHECK"
 Write-Host "========================================================="
-$pm = Get-Process WrenoneWatts -ErrorAction SilentlyContinue
+$pm = Get-Process Watts -ErrorAction SilentlyContinue
 if ($pm) {
     $wsMb = [Math]::Round($pm.WorkingSet64 / 1MB, 1)
     $pmCpu = $pm.CPU
     $threads = $pm.Threads.Count
     $handles = $pm.HandleCount
-    Write-Host "Wrenone Watts Process ID: $($pm.Id)"
+    Write-Host "Watts Process ID: $($pm.Id)"
     Write-Host "Working Set (RAM):       $wsMb MB (Target: <150MB, Baseline WinUI/Skia/LHM: ~280MB)"
     Write-Host "Total CPU Time:          $($pmCpu.ToString('F2')) s"
     Write-Host "Active Threads:          $threads"
     Write-Host "Handle Count:            $handles"
 } else {
-    Write-Host "Wrenone Watts is not currently running."
+    Write-Host "Watts is not currently running."
 }

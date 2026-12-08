@@ -121,13 +121,13 @@ $platform = switch ($Runtime) {
 
 $publishDir = Join-Path $repoRoot "publish\$Runtime"
 $distDir = Join-Path $repoRoot "dist"
-$stagingName = "WrenoneWatts-v$Version-$Runtime-portable"
+$stagingName = "Watts-v$Version-$Runtime-portable"
 $stagingDir = Join-Path $distDir $stagingName
 $zipPath = Join-Path $distDir "$stagingName.zip"
 $hashPath = "$zipPath.sha256"
 
 # Ensure no stale lock from a running instance
-$running = Get-Process WrenoneWatts, PulseMonitor -ErrorAction SilentlyContinue
+$running = Get-Process Watts, WrenoneWatts, PulseMonitor -ErrorAction SilentlyContinue
 if ($running) {
     $running | Stop-Process -Force -ErrorAction SilentlyContinue
     Start-Sleep -Milliseconds 500
@@ -137,9 +137,9 @@ if (-not $SkipBuild) {
     if (Test-Path $publishDir) {
         Remove-Item $publishDir -Recurse -Force
     }
-    Write-Host "Publishing Wrenone Watts v$Version ($Configuration | $Runtime | Self-Contained)..."
+    Write-Host "Publishing Watts v$Version ($Configuration | $Runtime | Self-Contained)..."
     $publishArgs = @(
-        "publish", (Join-Path $repoRoot "src\WrenoneWatts\WrenoneWatts.csproj"),
+        "publish", (Join-Path $repoRoot "src\Watts\Watts.csproj"),
         "-c", $Configuration,
         "-r", $Runtime,
         "--self-contained", "true",
@@ -165,7 +165,7 @@ if (-not $SkipBuild) {
     }
 }
 
-$exePath = Join-Path $publishDir "WrenoneWatts.exe"
+$exePath = Join-Path $publishDir "Watts.exe"
 if (-not (Test-Path $exePath)) {
     throw "Expected executable not found at $exePath"
 }
@@ -205,7 +205,7 @@ Write-Host "Created portable package: $zipPath ($sizeMb MB)"
 Write-Host "SHA256: $sha"
 
 if ($BuildInstaller) {
-    $issPath = Join-Path $repoRoot "installer\WrenoneWatts.iss"
+    $issPath = Join-Path $repoRoot "installer\Watts.iss"
     if (-not (Test-Path $issPath)) {
         throw "Inno Setup script not found at $issPath"
     }
@@ -215,7 +215,7 @@ if ($BuildInstaller) {
         throw "Inno Setup compiler (iscc.exe) not found. Install Inno Setup 6 (e.g. 'choco install innosetup') or omit -BuildInstaller."
     }
 
-    $installerName = "WrenoneWatts-v$Version-Setup-$Runtime.exe"
+    $installerName = "Watts-v$Version-Setup-$Runtime.exe"
     $installerPath = Join-Path $distDir $installerName
     $installerHashPath = "$installerPath.sha256"
 

@@ -1,0 +1,1048 @@
+<Page
+    x:Class="Watts.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:Watts.Controls"
+    mc:Ignorable="d">
+    <Page.Resources>
+        <converters:StringFormatConverter x:Key="StringFormatConverter" xmlns:converters="using:Watts.Converters" />
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" xmlns:converters="using:Watts.Converters" />
+    </Page.Resources>
+
+    <ScrollViewer x:Name="SettingsScrollViewer" VerticalScrollBarVisibility="Auto" Padding="24,16,24,24">
+        <StackPanel MaxWidth="820" HorizontalAlignment="Left" Spacing="24">
+            <!-- Header -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="Settings"
+                           FontSize="28"
+                           FontWeight="SemiBold"
+                           FontFamily="Segoe UI Variable Display" />
+                <TextBlock Text="Configure theme, Adaptive Kalman telemetry, non-linear 80 PLUS PSU physics, and utility tariffs"
+                           FontSize="15"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- Appearance Section -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Appearance" FontSize="18" FontWeight="SemiBold" />
+
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="Application Theme (Live Instant Preview)" FontWeight="Medium" VerticalAlignment="Center" />
+                            <controls:InfoHint Title="Color Scheme &amp; Backdrop"
+                                               Text="Switch between Dark, Light, or follow your Windows system theme immediately across the main window and Mini Overlay." />
+                        </StackPanel>
+                        <RadioButtons x:Name="ThemeRadioButtons"
+                                      SelectedIndex="{x:Bind ViewModel.SelectedThemeIndex, Mode=TwoWay}"
+                                      MaxColumns="3">
+                            <x:String>Dark</x:String>
+                            <x:String>Light</x:String>
+                            <x:String>System</x:String>
+                        </RadioButtons>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Telemetry & Signal Processing Section -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20">
+                <StackPanel Spacing="18">
+                    <TextBlock Text="Telemetry &amp; Adaptive Kalman Filtering" FontSize="18" FontWeight="SemiBold" />
+
+                    <!-- Polling Interval -->
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Sampling Interval" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="Telemetry Polling Cadence"
+                                                   Text="Controls how often kernel counters, RAPL accumulators, and hardware sensors update. Faster rates capture spikes closely; 1000 ms minimizes overhead." />
+                            </StackPanel>
+                            <TextBlock Text="Cadence of kernel performance counters &amp; silicon RAPL energy accumulators"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12" VerticalAlignment="Center">
+                            <Slider Width="180"
+                                    Minimum="250"
+                                    Maximum="5000"
+                                    StepFrequency="250"
+                                    IsThumbToolTipEnabled="False"
+                                    Value="{x:Bind ViewModel.PollingIntervalMs, Mode=TwoWay}" />
+                            <TextBlock Text="{x:Bind ViewModel.PollingIntervalMs, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0} ms'}"
+                                       VerticalAlignment="Center"
+                                       Width="65"
+                                       FontWeight="Medium" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" HorizontalAlignment="Stretch" Margin="0,4" />
+
+                    <!-- Adaptive Kalman Responsiveness -->
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Kalman Filter Responsiveness (α)" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="Innovation-Gated 1D Kalman Filter"
+                                                   Text="Lower values smooth out sensor jitter at idle; higher values make live gauges react almost instantaneously to abrupt load changes." />
+                            </StackPanel>
+                            <TextBlock Text="Innovation-gated 1D Kalman filter: suppresses idle noise while snapping instantly to real load spikes"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12" VerticalAlignment="Center">
+                            <Slider Width="180"
+                                    Minimum="0.1"
+                                    Maximum="0.9"
+                                    StepFrequency="0.05"
+                                    IsThumbToolTipEnabled="False"
+                                    Value="{x:Bind ViewModel.SmoothingAlpha, Mode=TwoWay}" />
+                            <TextBlock Text="{x:Bind ViewModel.SmoothingAlpha, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0:F2}'}"
+                                       VerticalAlignment="Center"
+                                       Width="65"
+                                       FontWeight="Medium" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" HorizontalAlignment="Stretch" Margin="0,4" />
+
+                    <!-- Thermal Sensors Toggle -->
+                    <ToggleSwitch IsOn="{x:Bind ViewModel.EnableThermalSensors, Mode=TwoWay}"
+                                  OffContent="Disabled"
+                                  OnContent="Enabled (NVML / ADL / Ring-0 Sensors)">
+                        <ToggleSwitch.Header>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Enable Hardware Sensor Polling (LibreHardwareMonitor)" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="Direct Hardware Sensor Driver"
+                                                   Text="Queries motherboard VRM/chipset, GPU shunts (NVML/ADL), and CPU temperatures directly. Disable for lowest overhead or headless/VM runs." />
+                            </StackPanel>
+                        </ToggleSwitch.Header>
+                    </ToggleSwitch>
+                </StackPanel>
+            </Border>
+
+            <!-- Power & Electricity Tariff + Non-Linear 80 PLUS PSU Section -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20">
+                <StackPanel Spacing="18">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Power &amp; Electricity Tariff" FontSize="18" FontWeight="SemiBold" />
+                        <TextBlock Text="Configure currency denomination, utility tariff rates, and non-linear 80 PLUS PSU conversion physics"
+                                   FontSize="13"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <!-- Currency Selection -->
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Currency Type" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="Billing Currency Denomination"
+                                                   Text="Select your regional currency or pick Custom to display any symbol/ISO code alongside energy cost estimates." />
+                            </StackPanel>
+                            <TextBlock Text="Choose standard international currency or configure a custom symbol"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1"
+                                  HorizontalAlignment="Right"
+                                  Width="250"
+                                  ItemsSource="{x:Bind ViewModel.Currencies}"
+                                  SelectedItem="{x:Bind ViewModel.SelectedCurrency, Mode=TwoWay}"
+                                  DisplayMemberPath="DisplayText"
+                                  VerticalAlignment="Center" />
+                    </Grid>
+
+                    <!-- Custom Currency Symbol and Code -->
+                    <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="16"
+                            Visibility="{x:Bind ViewModel.CustomCurrencyVisibility, Mode=OneWay}">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="Custom Currency Configuration" FontWeight="SemiBold" FontSize="14" />
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0"
+                                         Header="Currency Symbol"
+                                         PlaceholderText="e.g. Rs, €, $, kr"
+                                         Text="{x:Bind ViewModel.CustomCurrencySymbol, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBox Grid.Column="1"
+                                         Header="Currency Code"
+                                         PlaceholderText="e.g. PKR, EUR, SEK"
+                                         Text="{x:Bind ViewModel.CustomCurrencyCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" HorizontalAlignment="Stretch" Margin="0,2" />
+
+                    <!-- Electricity Tariff Rate -->
+                    <StackPanel Spacing="10">
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="Electricity Tariff Rate (per kWh)" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                    <controls:InfoHint Title="Utility Price per kWh"
+                                                       Text="Your electricity cost per kilowatt-hour (1,000 Wh) from your monthly bill. Used for Dashboard, Session Tracker, and Mini Overlay costs." />
+                                </StackPanel>
+                                <TextBlock Text="Enter the cost per kilowatt-hour billed by your electric utility"
+                                           FontSize="12"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" VerticalAlignment="Center">
+                                <TextBox Width="110"
+                                         Text="{x:Bind ViewModel.ElectricityTariffRateText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         TextAlignment="Right"
+                                         FontWeight="SemiBold"
+                                         VerticalAlignment="Center" />
+                                <TextBlock Text="/ kWh" VerticalAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           FontSize="13" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Quick Stepper Adjustments -->
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6" Margin="0,2,0,0">
+                            <TextBlock Text="Quick Adjust:" FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       VerticalAlignment="Center" Margin="0,0,4,0" />
+                            <Button Content="-1" ToolTipService.ToolTip="Decrease by 1.0"
+                                    Command="{x:Bind ViewModel.DecrementRateLargeCommand}" Width="36" Height="28" Padding="0" FontSize="11" />
+                            <Button Content="-0.1" ToolTipService.ToolTip="Decrease by 0.10"
+                                    Command="{x:Bind ViewModel.DecrementRateMediumCommand}" Width="40" Height="28" Padding="0" FontSize="11" />
+                            <Button Content="-0.01" ToolTipService.ToolTip="Decrease by 0.01"
+                                    Command="{x:Bind ViewModel.DecrementRateSmallCommand}" Width="46" Height="28" Padding="0" FontSize="11" />
+                            <Border Width="1" Height="14" Background="{ThemeResource DividerStrokeColorDefaultBrush}" Margin="2,0" VerticalAlignment="Center" />
+                            <Button Content="+0.01" ToolTipService.ToolTip="Increase by 0.01"
+                                    Command="{x:Bind ViewModel.IncrementRateSmallCommand}" Width="46" Height="28" Padding="0" FontSize="11" />
+                            <Button Content="+0.1" ToolTipService.ToolTip="Increase by 0.10"
+                                    Command="{x:Bind ViewModel.IncrementRateMediumCommand}" Width="40" Height="28" Padding="0" FontSize="11" />
+                            <Button Content="+1" ToolTipService.ToolTip="Increase by 1.0"
+                                    Command="{x:Bind ViewModel.IncrementRateLargeCommand}" Width="36" Height="28" Padding="0" FontSize="11" />
+                        </StackPanel>
+
+                        <TextBlock Text="{x:Bind ViewModel.RateValidationWarning, Mode=OneWay}"
+                                   Foreground="{ThemeResource PulseDangerBrush}"
+                                   FontSize="12"
+                                   HorizontalAlignment="Right"
+                                   Visibility="{x:Bind ViewModel.RateWarningVisibility, Mode=OneWay}" />
+                    </StackPanel>
+
+                    <!-- Daily Active Usage Hours -->
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Daily Active Usage Hours" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="Daily Usage Schedule (0.5h – 24h)"
+                                                   Text="Defaults to 24h/day until changed. Set how many hours per day your laptop/PC actually runs so Daily &amp; Monthly forecasts match your real schedule." />
+                            </StackPanel>
+                            <TextBlock Text="Defaults to 24h/day — adjust to match how many hours per day you use your PC"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12" VerticalAlignment="Center">
+                            <Slider Width="180"
+                                    Minimum="0.5"
+                                    Maximum="24"
+                                    StepFrequency="0.5"
+                                    IsThumbToolTipEnabled="False"
+                                    Value="{x:Bind ViewModel.DailyUsageHours, Mode=TwoWay}" />
+                            <TextBlock Text="{x:Bind ViewModel.DailyUsageHoursLabel, Mode=OneWay}"
+                                       VerticalAlignment="Center"
+                                       Width="74"
+                                       FontWeight="SemiBold"
+                                       Foreground="{ThemeResource PulseAccentPrimaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Live Cost Preview Banner -->
+                    <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,10">
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE946;" FontSize="16" Foreground="{ThemeResource PulseAccentPrimaryBrush}" VerticalAlignment="Center" />
+                            <Grid Grid.Column="1" ColumnDefinitions="Auto,*" ColumnSpacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="Calculation Preview:" FontWeight="SemiBold" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.CostPreviewText, Mode=OneWay}" FontWeight="Medium" FontSize="13" Foreground="{ThemeResource PulseAccentPrimaryBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- Time-of-Use Peak/Off-Peak, Tiered Slabs & Utility Taxes -->
+                    <ToggleSwitch IsOn="{x:Bind ViewModel.EnableTimeOfUsePricing, Mode=TwoWay}">
+                        <ToggleSwitch.Header>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Time-of-Use (Peak / Off-Peak Hours)" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="Time-of-Use Utility Billing"
+                                                   Text="Applies a Peak Tariff Rate during configured evening/peak hours and uses the base rate off-peak across live hourly costs, forecasts, and SQLite billing totals." />
+                            </StackPanel>
+                        </ToggleSwitch.Header>
+                    </ToggleSwitch>
+
+                    <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="14,12"
+                            Visibility="{x:Bind ViewModel.EnableTimeOfUsePricing, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                                <TextBox Grid.Column="0"
+                                         Header="Peak Rate (/kWh)"
+                                         Text="{x:Bind ViewModel.PeakTariffRateText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <NumberBox Grid.Column="1"
+                                           Header="Peak Start Hour (0–23)"
+                                           Minimum="0"
+                                           Maximum="23"
+                                           SpinButtonPlacementMode="Compact"
+                                           Value="{x:Bind ViewModel.PeakStartHour, Mode=TwoWay}" />
+                                <NumberBox Grid.Column="2"
+                                           Header="Peak End Hour (0–23)"
+                                           Minimum="0"
+                                           Maximum="23"
+                                           SpinButtonPlacementMode="Compact"
+                                           Value="{x:Bind ViewModel.PeakEndHour, Mode=TwoWay}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <StackPanel VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="Active Usage Window Start" FontSize="12" FontWeight="Medium" />
+                                    <TextBlock Text="Determines what % of your daily runtime overlaps evening peak hours (Auto learns from SQLite history)"
+                                               FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ComboBox Grid.Column="1"
+                                          Width="260"
+                                          ItemsSource="{x:Bind ViewModel.ActiveUsageStartOptions}"
+                                          SelectedItem="{x:Bind ViewModel.SelectedActiveUsageStartOption, Mode=TwoWay}"
+                                          DisplayMemberPath="DisplayText" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <ToggleSwitch IsOn="{x:Bind ViewModel.EnableTieredSlabPricing, Mode=TwoWay}">
+                        <ToggleSwitch.Header>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Monthly Tiered Slab Pricing" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="Progressive kWh Slabs"
+                                                   Text="Automatically switches to Tier 2 rate once your monthly tracked or projected consumption crosses the Tier 2 kWh threshold." />
+                            </StackPanel>
+                        </ToggleSwitch.Header>
+                    </ToggleSwitch>
+
+                    <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="14,12"
+                            Visibility="{x:Bind ViewModel.EnableTieredSlabPricing, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <NumberBox Grid.Column="0"
+                                       Header="Tier 2 Threshold (kWh / month)"
+                                       Minimum="10"
+                                       Maximum="50000"
+                                       SmallChange="50"
+                                       SpinButtonPlacementMode="Compact"
+                                       Value="{x:Bind ViewModel.SlabThresholdMonthlyKWh, Mode=TwoWay}" />
+                            <TextBox Grid.Column="1"
+                                     Header="Tier 2 Rate (/kWh)"
+                                     Text="{x:Bind ViewModel.SlabTier2TariffRateText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+                    </Border>
+
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Utility Taxes, Fuel &amp; Surcharges (%)" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="Fixed Percentage Bill Surcharges"
+                                                   Text="Optional % multiplier added on top of unit energy rates for GST/VAT, fuel adjustments, or fixed utility bill surcharges." />
+                            </StackPanel>
+                            <TextBlock Text="Optional percentage added on top of tariff rates (0% = base unit price)"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <NumberBox Grid.Column="1"
+                                   Width="130"
+                                   Minimum="0"
+                                   Maximum="200"
+                                   SmallChange="1"
+                                   SpinButtonPlacementMode="Compact"
+                                   Value="{x:Bind ViewModel.UtilityTaxAndSurchargePercent, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" HorizontalAlignment="Stretch" Margin="0,2" />
+
+                    <!-- Non-Linear 80 PLUS PSU Efficiency Tier -->
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="PSU 80 PLUS Certification Curve" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="Non-Linear AC/DC PSU Modeling"
+                                                   Text="Power supplies lose efficiency below 15% idle load and droop at high load. Selecting your 80 PLUS tier models AC wall draw realistically." />
+                            </StackPanel>
+                            <TextBlock Text="Models real switching losses at low idle load (&lt;10%) and I²R droop near 100% load"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1"
+                                  Width="250"
+                                  ItemsSource="{x:Bind ViewModel.PsuRatings}"
+                                  SelectedItem="{x:Bind ViewModel.SelectedPsuRating, Mode=TwoWay}"
+                                  DisplayMemberPath="DisplayText"
+                                  VerticalAlignment="Center" />
+                    </Grid>
+
+                    <!-- PSU Rated Capacity (Visible for 80+ Curve Modes) -->
+                    <Grid ColumnSpacing="16" Visibility="{x:Bind ViewModel.RatedPsuVisibility, Mode=OneWay}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="PSU Rated Capacity (Watts)" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="PSU Wattage Rating"
+                                                   Text="Your power supply's continuous DC rating (e.g. 650W desktop PSU or laptop adapter capacity) used to evaluate the 80 PLUS efficiency load %." />
+                            </StackPanel>
+                            <TextBlock Text="Determines instantaneous load factor (DC Watts / Rated Watts) along the 80 PLUS curve"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <Button Content="-50W" Command="{x:Bind ViewModel.DecrementPsuWattsCommand}" Height="32" />
+                            <TextBlock Text="{x:Bind ViewModel.PsuRatedWatts, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0} W'}"
+                                       VerticalAlignment="Center"
+                                       Width="70"
+                                       TextAlignment="Center"
+                                       FontWeight="Bold" />
+                            <Button Content="+50W" Command="{x:Bind ViewModel.IncrementPsuWattsCommand}" Height="32" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Manual PSU Efficiency Slider (Visible when Custom chosen) -->
+                    <Grid ColumnSpacing="16" Visibility="{x:Bind ViewModel.ManualPsuVisibility, Mode=OneWay}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Manual Flat PSU Efficiency (%)" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="Custom PSU/Adapter Efficiency"
+                                                   Text="Fixed DC-to-AC divisor when using Custom mode (useful for laptop USB-C/barrel power bricks whose flat conversion efficiency is typically 80–90%)." />
+                            </StackPanel>
+                            <TextBlock Text="Wall Watts = (DC Hardware Watts / Efficiency)"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12" VerticalAlignment="Center">
+                            <Slider Width="180"
+                                    Minimum="50"
+                                    Maximum="99"
+                                    StepFrequency="1"
+                                    IsThumbToolTipEnabled="False"
+                                    Value="{x:Bind ViewModel.PsuEfficiencyPercent, Mode=TwoWay}" />
+                            <TextBlock Text="{x:Bind ViewModel.PsuEfficiencyPercent, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0:F0}%'}"
+                                       VerticalAlignment="Center"
+                                       Width="50"
+                                       FontWeight="Medium" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Live PSU Curve Readout -->
+                    <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                            CornerRadius="8"
+                            Padding="12,9">
+                        <TextBlock Text="{x:Bind ViewModel.PsuCurvePreviewText, Mode=OneWay}"
+                                   FontSize="12"
+                                   FontWeight="Medium"
+                                   Foreground="{ThemeResource PulseWarningBrush}"
+                                   TextWrapping="Wrap" />
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Custom Rig & Peripherals Hardware Profile -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20">
+                <StackPanel Spacing="18">
+                    <!-- Section Header with Auto-Detect Button -->
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Custom Rig &amp; Peripherals Hardware Profile" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="Unmonitored Board &amp; Peripheral Rails"
+                                                   Text="Motherboard VRMs, fans, ARGB, storage drives, and RAM do not always report direct watt sensors; this profile fills that gap accurately." />
+                            </StackPanel>
+                            <TextBlock Text="Specify your physical cooling fans, drives, and lighting so peripheral wattage is calculated accurately"
+                                       FontSize="13"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                VerticalAlignment="Center"
+                                ToolTipService.ToolTip="Scan WMI storage controllers and SMBIOS memory slots to populate drive &amp; RAM counts"
+                                Command="{x:Bind ViewModel.AutoDetectHardwareCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE8B7;" FontSize="14" Foreground="{ThemeResource PulseAccentPrimaryBrush}" />
+                                <TextBlock Text="Auto-Detect Drives &amp; RAM" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <!-- Auto-Detection Summary Alert Banner -->
+                    <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,10"
+                            Visibility="{x:Bind ViewModel.DetectionSummaryVisibility, Mode=OneWay}">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <FontIcon Glyph="&#xE73E;" FontSize="16" Foreground="{ThemeResource PulseAccentPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{x:Bind ViewModel.HardwareDetectionSummary, Mode=OneWay}"
+                                       FontSize="13"
+                                       Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                       VerticalAlignment="Center"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                    </Border>
+
+                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" HorizontalAlignment="Stretch" Margin="0,2" />
+
+                    <!-- Case Fans Stepper -->
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Case Cooling Fans (120mm / 140mm)" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="Chassis Air Cooling" Text="Each case/radiator fan draws roughly 2.5W continuously (4.5W with ARGB LEDs enabled)." />
+                            </StackPanel>
+                            <TextBlock Text="Chassis intake and exhaust fans (~2.5W per fan standard, ~4.5W with ARGB)"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" VerticalAlignment="Center">
+                            <Button Content="-" Width="36" Height="36" Command="{x:Bind ViewModel.DecrementFansCommand}" />
+                            <TextBlock Text="{x:Bind ViewModel.CaseFanCount, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0} Fans'}"
+                                       VerticalAlignment="Center"
+                                       Width="70"
+                                       TextAlignment="Center"
+                                       FontWeight="SemiBold" />
+                            <Button Content="+" Width="36" Height="36" Command="{x:Bind ViewModel.IncrementFansCommand}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" HorizontalAlignment="Stretch" Margin="0,2" />
+
+                    <!-- Cooling & Lighting Toggles -->
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ToggleSwitch Grid.Column="0"
+                                      IsOn="{x:Bind ViewModel.HasRgbLighting, Mode=TwoWay}"
+                                      OffContent="Standard / No RGB"
+                                      OnContent="ARGB Enabled (+2W / fan + strips)">
+                            <ToggleSwitch.Header>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="Chassis &amp; Fan ARGB Lighting" VerticalAlignment="Center" />
+                                    <controls:InfoHint Title="Addressable RGB Load" Text="Accounts for extra +5V ARGB LED strips, controllers, and illuminated fan hubs (~2W per fan + strip overhead)." />
+                                </StackPanel>
+                            </ToggleSwitch.Header>
+                        </ToggleSwitch>
+                        <ToggleSwitch Grid.Column="1"
+                                      IsOn="{x:Bind ViewModel.HasAioWaterPump, Mode=TwoWay}"
+                                      OffContent="Air Cooled"
+                                      OnContent="AIO Pump (+6W)">
+                            <ToggleSwitch.Header>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="Liquid Cooler / AIO Pump" VerticalAlignment="Center" />
+                                    <controls:InfoHint Title="AIO / Custom Loop Pump" Text="Adds continuous 12V pump motor draw (~6W) for all-in-one or custom liquid loops." />
+                                </StackPanel>
+                            </ToggleSwitch.Header>
+                        </ToggleSwitch>
+                    </Grid>
+
+                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" HorizontalAlignment="Stretch" Margin="0,2" />
+
+                    <!-- 3.5 Mechanical HDDs -->
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="3.5-inch Mechanical Hard Drives (HDDs)" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="Spinning Platter Drives" Text="Continuous spindle motor + actuator coil draw (~5.0W idle, up to ~7.2W during random seeks)." />
+                            </StackPanel>
+                            <TextBlock Text="High-capacity spinning platters (~5.0W baseline, up to 7.2W under active seek)"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" VerticalAlignment="Center">
+                            <Button Content="-" Width="36" Height="36" Command="{x:Bind ViewModel.DecrementHddsCommand}" />
+                            <TextBlock Text="{x:Bind ViewModel.MechanicalHddCount, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0} HDDs'}"
+                                       VerticalAlignment="Center"
+                                       Width="70"
+                                       TextAlignment="Center"
+                                       FontWeight="SemiBold" />
+                            <Button Content="+" Width="36" Height="36" Command="{x:Bind ViewModel.IncrementHddsCommand}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" HorizontalAlignment="Stretch" Margin="0,2" />
+
+                    <!-- 2.5 SATA SSDs -->
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="2.5-inch SATA Solid State Drives (SSDs)" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="SATA Flash Drives" Text="Models SATA controller + NAND flash draw (~1.5W baseline scaled dynamically by live disk throughput)." />
+                            </StackPanel>
+                            <TextBlock Text="Standard SATA flash SSDs (~1.5W baseline + dynamic I/O scaling)"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" VerticalAlignment="Center">
+                            <Button Content="-" Width="36" Height="36" Command="{x:Bind ViewModel.DecrementSataSsdsCommand}" />
+                            <TextBlock Text="{x:Bind ViewModel.SataSsdCount, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0} SSDs'}"
+                                       VerticalAlignment="Center"
+                                       Width="70"
+                                       TextAlignment="Center"
+                                       FontWeight="SemiBold" />
+                            <Button Content="+" Width="36" Height="36" Command="{x:Bind ViewModel.IncrementSataSsdsCommand}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" HorizontalAlignment="Stretch" Margin="0,2" />
+
+                    <!-- M.2 NVMe SSDs -->
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="M.2 NVMe High-Speed SSDs" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="PCIe Gen3/4/5 NVMe Drives" Text="Models high-speed NVMe controller + DRAM cache draw (~3.0W baseline up to ~5.8W under active bursts)." />
+                            </StackPanel>
+                            <TextBlock Text="PCIe NVMe M.2 drives (~3.0W baseline, up to 5.8W under active burst)"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" VerticalAlignment="Center">
+                            <Button Content="-" Width="36" Height="36" Command="{x:Bind ViewModel.DecrementNvmesCommand}" />
+                            <TextBlock Text="{x:Bind ViewModel.NvmeDriveCount, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0} NVMe'}"
+                                       VerticalAlignment="Center"
+                                       Width="70"
+                                       TextAlignment="Center"
+                                       FontWeight="SemiBold" />
+                            <Button Content="+" Width="36" Height="36" Command="{x:Bind ViewModel.IncrementNvmesCommand}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" HorizontalAlignment="Stretch" Margin="0,2" />
+
+                    <!-- Installed RAM Sticks -->
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Installed RAM Modules" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="DDR4 / DDR5 Memory DIMMs" Text="Adds ~1.5W per installed memory module / SODIMM (not included inside CPU package RAPL)." />
+                            </StackPanel>
+                            <TextBlock Text="DDR4 / DDR5 memory sticks (~1.5W draw per module)"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" VerticalAlignment="Center">
+                            <Button Content="-" Width="36" Height="36" Command="{x:Bind ViewModel.DecrementRamSticksCommand}" />
+                            <TextBlock Text="{x:Bind ViewModel.RamStickCount, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0} Sticks'}"
+                                       VerticalAlignment="Center"
+                                       Width="70"
+                                       TextAlignment="Center"
+                                       FontWeight="SemiBold" />
+                            <Button Content="+" Width="36" Height="36" Command="{x:Bind ViewModel.IncrementRamSticksCommand}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Advanced Silicon & Cooling Physics -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                        <ToggleSwitch Grid.Column="0"
+                                      IsOn="{x:Bind ViewModel.EnableVrmLossModeling, Mode=TwoWay}"
+                                      OffContent="Disabled"
+                                      OnContent="Enabled (84–91% η_VRM curve)">
+                            <ToggleSwitch.Header>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="Motherboard CPU VRM Loss Curve" VerticalAlignment="Center" />
+                                    <controls:InfoHint Title="Socket Buck Converter Losses"
+                                                       Text="CPU RAPL meters low-voltage silicon rails after the motherboard VRM stages; enables realistic 12V-to-Vcore MOSFET conversion heat modeling." />
+                                </StackPanel>
+                            </ToggleSwitch.Header>
+                        </ToggleSwitch>
+                        <ToggleSwitch Grid.Column="1"
+                                      IsOn="{x:Bind ViewModel.EnableDynamicFanPhysics, Mode=TwoWay}"
+                                      OffContent="Constant 2.5W / fan"
+                                      OnContent="Cubic RPM³ Scaling Active">
+                            <ToggleSwitch.Header>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="Cubic Fan-Law Cooling (RPM³)" VerticalAlignment="Center" />
+                                    <controls:InfoHint Title="Affinity-Law Brushless Fan Physics"
+                                                       Text="Scales case fan &amp; AIO pump motor draw proportionally to SuperIO RPM/PWM cubed (cuts idle over-estimation while keeping ARGB constant)." />
+                                </StackPanel>
+                            </ToggleSwitch.Header>
+                        </ToggleSwitch>
+                    </Grid>
+
+                    <!-- Laptop AC Brick Physics & High Idle Waste Alerts -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                        <ToggleSwitch Grid.Column="0"
+                                      IsOn="{x:Bind ViewModel.EnableLaptopBrickModeling, Mode=TwoWay}"
+                                      OffContent="Use Standard PSU Curve"
+                                      OnContent="Laptop AC Brick + Charge Metering">
+                            <ToggleSwitch.Header>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="Laptop AC Brick &amp; Charge Curve" VerticalAlignment="Center" />
+                                    <controls:InfoHint Title="Plugged-In Laptop Accuracy"
+                                                       Text="When plugged into AC on a laptop, includes active battery charging watts (+5% BMS loss) and uses an 86–92% laptop GaN brick curve instead of a 650W ATX curve." />
+                                </StackPanel>
+                            </ToggleSwitch.Header>
+                        </ToggleSwitch>
+                        <StackPanel Grid.Column="1" Spacing="8">
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.EnableIdleWasteAlert, Mode=TwoWay}"
+                                          OffContent="Disabled"
+                                          OnContent="Warn When Idle Draw Exceeds Limit">
+                                <ToggleSwitch.Header>
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <TextBlock Text="High Idle Power Waste Alert" VerticalAlignment="Center" />
+                                        <controls:InfoHint Title="Runaway Background Drain Detector"
+                                                           Text="Shows a Dashboard warning if CPU &amp; GPU are idle (&lt;15%) for 25+ seconds while wall wattage stays above your configured threshold." />
+                                    </StackPanel>
+                                </ToggleSwitch.Header>
+                            </ToggleSwitch>
+                            <NumberBox Header="Idle Alert Threshold (W)"
+                                       Minimum="25"
+                                       Maximum="600"
+                                       SmallChange="10"
+                                       SpinButtonPlacementMode="Compact"
+                                       Visibility="{x:Bind ViewModel.EnableIdleWasteAlert, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                                       Value="{x:Bind ViewModel.IdleWasteThresholdWatts, Mode=TwoWay}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" HorizontalAlignment="Stretch" Margin="0,2" />
+
+                    <!-- Optional External Monitor Profiling (Whole-Desk AC Power) -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                        <ToggleSwitch IsOn="{x:Bind ViewModel.IncludeExternalMonitors, Mode=TwoWay}"
+                                      OffContent="PC Tower Only"
+                                      OnContent="Whole-Desk (+External Display AC)">
+                            <ToggleSwitch.Header>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="Include External Monitor(s) Power" VerticalAlignment="Center" />
+                                    <controls:InfoHint Title="Whole-Desk vs Tower-Only Toggle"
+                                                       Text="Adds modeled wall AC draw for external desktop monitor(s) after ATX PSU conversion so bills reflect your full desk setup." />
+                                </StackPanel>
+                            </ToggleSwitch.Header>
+                        </ToggleSwitch>
+                        <Button Grid.Column="1"
+                                VerticalAlignment="Center"
+                                ToolTipService.ToolTip="Query EDID physical dimensions (inches) and Windows display refresh rate (Hz)"
+                                Command="{x:Bind ViewModel.AutoDetectDisplaysCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE7F4;" FontSize="14" Foreground="{ThemeResource PulseAccentPrimaryBrush}" />
+                                <TextBlock Text="Auto-Detect Displays (EDID)" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="14,12"
+                            Visibility="{x:Bind ViewModel.IncludeExternalMonitors, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,*,*,Auto" ColumnSpacing="12">
+                                <StackPanel Grid.Column="0" Spacing="4">
+                                    <TextBlock Text="Monitors" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Button Content="-" Width="30" Height="30" Padding="0" Command="{x:Bind ViewModel.DecrementMonitorsCommand}" />
+                                        <TextBlock Text="{x:Bind ViewModel.ExternalMonitorCount, Mode=OneWay}" Width="28" TextAlignment="Center" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <Button Content="+" Width="30" Height="30" Padding="0" Command="{x:Bind ViewModel.IncrementMonitorsCommand}" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <TextBlock Text="Screen Size" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Button Content="-" Width="30" Height="30" Padding="0" Command="{x:Bind ViewModel.DecrementMonitorInchesCommand}" />
+                                        <TextBlock Text="{x:Bind ViewModel.MonitorSizeInches, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0} in'}" Width="44" TextAlignment="Center" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <Button Content="+" Width="30" Height="30" Padding="0" Command="{x:Bind ViewModel.IncrementMonitorInchesCommand}" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="4">
+                                    <TextBlock Text="Refresh Rate" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Button Content="-" Width="30" Height="30" Padding="0" Command="{x:Bind ViewModel.DecrementMonitorHzCommand}" />
+                                        <TextBlock Text="{x:Bind ViewModel.MonitorRefreshRateHz, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0} Hz'}" Width="52" TextAlignment="Center" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <Button Content="+" Width="30" Height="30" Padding="0" Command="{x:Bind ViewModel.IncrementMonitorHzCommand}" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel Grid.Column="3" Spacing="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                    <TextBlock Text="Display AC" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" />
+                                    <TextBlock Text="{x:Bind ViewModel.EstimatedMonitorWatts, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='+ {0:F1} W'}" FontWeight="Bold" FontSize="14" Foreground="{ThemeResource PulseWarningBrush}" HorizontalAlignment="Right" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="{x:Bind ViewModel.DisplayDetectionSummary, Mode=OneWay}"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource PulseAccentPrimaryBrush}"
+                                       TextWrapping="Wrap"
+                                       Visibility="{x:Bind ViewModel.DisplaySummaryVisibility, Mode=OneWay}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Live Peripheral Power Estimation Badge -->
+                    <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="16,12"
+                            Margin="0,4,0,0">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <FontIcon Glyph="&#xE945;" FontSize="20" Foreground="{ThemeResource PulseAccentPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,14,0" />
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                    <TextBlock Text="Calculated Peripheral DC Baseline:" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{x:Bind ViewModel.EstimatedPeripheralsWatts, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0:F1} Watts'}"
+                                               FontWeight="Bold"
+                                               FontSize="14"
+                                               Foreground="{ThemeResource PulseAccentPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+                                    <controls:InfoHint Grid.Column="2"
+                                                       Title="Computed Peripheral Baseline"
+                                                       Text="Idle DC power summed from your configured fans, cooling pump, drives, RAM sticks, and motherboard VRM quiescent draw." />
+                                </Grid>
+                                <TextBlock Text="Dynamically modulated with live storage I/O &amp; converted through your 80 PLUS PSU curve"
+                                           FontSize="12"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- LAN Smart Plug Ground-Truth Telemetry -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20">
+                <StackPanel Spacing="14">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="LAN Wi-Fi Smart Plug Ground Truth" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <controls:InfoHint Title="Local Wall-Outlet Ground Truth (±0.5%)"
+                                           Text="Optionally poll a local LAN smart plug (Shelly, Tasmota, TP-Link Kasa, or HTTP JSON) every 2.5s for exact wall wattage and automatic 2-point Scale × Offset self-calibration." />
+                    </StackPanel>
+
+                    <ToggleSwitch IsOn="{x:Bind ViewModel.EnableSmartPlug, Mode=TwoWay}"
+                                  OffContent="Disabled (Local Hardware &amp; Physics Model)"
+                                  OnContent="Polling LAN Smart Plug Every 2.5s"
+                                  Header="Enable Local Smart Plug Wall Metering" />
+
+                    <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="14,12"
+                            Visibility="{x:Bind ViewModel.EnableSmartPlug, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel Spacing="12">
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <ComboBox Header="Plug Protocol"
+                                          HorizontalAlignment="Stretch"
+                                          ItemsSource="{x:Bind ViewModel.SmartPlugProviders}"
+                                          SelectedItem="{x:Bind ViewModel.SelectedSmartPlugProvider, Mode=TwoWay}"
+                                          DisplayMemberPath="DisplayName" />
+                                <TextBox Grid.Column="1"
+                                         Header="LAN IP Address or Full URL"
+                                         PlaceholderText="e.g. 192.168.1.50 or http://..."
+                                         Text="{x:Bind ViewModel.SmartPlugEndpoint, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <ToggleSwitch IsOn="{x:Bind ViewModel.SmartPlugAutoCalibrate, Mode=TwoWay}"
+                                              Header="2-Point Auto-Calibration"
+                                              OnContent="Automatically learns Scale &amp; Offset after ≥25W load span"
+                                              OffContent="Direct readout only" />
+                                <Button Grid.Column="1"
+                                        Content="Test Plug Connection"
+                                        VerticalAlignment="Center"
+                                        Command="{x:Bind ViewModel.TestSmartPlugCommand}" />
+                            </Grid>
+                            <TextBlock Text="{x:Bind ViewModel.SmartPlugTestStatus, Mode=OneWay}"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource PulseAccentPrimaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Window & Tray Behavior -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Window &amp; Overlay" FontSize="18" FontWeight="SemiBold" />
+
+                    <ToggleSwitch IsOn="{x:Bind ViewModel.StartMinimizedToTray, Mode=TwoWay}">
+                        <ToggleSwitch.Header>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Start Minimized to System Tray" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="Silent Background Launch" Text="Launches directly to the Windows system tray notification icon so power metering continues quietly without opening the main window." />
+                            </StackPanel>
+                        </ToggleSwitch.Header>
+                    </ToggleSwitch>
+
+                    <ToggleSwitch IsOn="{x:Bind ViewModel.CompactOverlayAlwaysOnTop, Mode=TwoWay}">
+                        <ToggleSwitch.Header>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Compact Overlay Always on Top" VerticalAlignment="Center" />
+                                <controls:InfoHint Title="Pin Floating Mini Widget" Text="Keeps the Watts Mini overlay floating above browsers, editors, and windowed games." />
+                            </StackPanel>
+                        </ToggleSwitch.Header>
+                    </ToggleSwitch>
+                </StackPanel>
+            </Border>
+
+            <!-- Action Buttons & Status -->
+            <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="12">
+                <Button Grid.Column="0"
+                        Content="Save Changes"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Command="{x:Bind ViewModel.SaveSettingsCommand}" />
+                <Button Grid.Column="1"
+                        Content="Reset to Defaults"
+                        Command="{x:Bind ViewModel.ResetDefaultsCommand}" />
+                <TextBlock Grid.Column="2"
+                           Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                           VerticalAlignment="Center"
+                           Foreground="{ThemeResource PulseAccentPrimaryBrush}"
+                           FontWeight="Medium"
+                           TextWrapping="Wrap"
+                           TextTrimming="CharacterEllipsis"
+                           MaxLines="2"
+                           ToolTipService.ToolTip="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" />
+            </Grid>
+
+            <!-- About Section -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="About Watts" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Text="Made by Wrenone"
+                               FontSize="12"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="{x:Bind ViewModel.AppVersion}" FontWeight="Medium" TextWrapping="Wrap" />
+                    <TextBlock Text="{x:Bind ViewModel.RuntimeInfo}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="Local-first hardware telemetry — zero external uploads, optional LAN smart plug polling."
+                               Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                               FontSize="12"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

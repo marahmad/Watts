@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Application
+    x:Class="Watts.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Watts">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Default">
+                    <SolidColorBrush x:Key="PulseAccentPrimaryBrush" Color="#00D4AA" />
+                    <SolidColorBrush x:Key="PulseAccentSecondaryBrush" Color="#38BDF8" />
+                    <SolidColorBrush x:Key="PulseBlueBrush" Color="#3399FF" />
+                    <SolidColorBrush x:Key="PulseEmeraldBrush" Color="#10B981" />
+                    <SolidColorBrush x:Key="PulsePurpleBrush" Color="#A855F7" />
+                    <SolidColorBrush x:Key="PulseWarningBrush" Color="#FFB300" />
+                    <SolidColorBrush x:Key="PulseDangerBrush" Color="#FF6B6B" />
+                    <SolidColorBrush x:Key="PulseBackdropFallbackBrush" Color="#202020" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="PulseAccentPrimaryBrush" Color="#00D4AA" />
+                    <SolidColorBrush x:Key="PulseAccentSecondaryBrush" Color="#38BDF8" />
+                    <SolidColorBrush x:Key="PulseBlueBrush" Color="#3399FF" />
+                    <SolidColorBrush x:Key="PulseEmeraldBrush" Color="#10B981" />
+                    <SolidColorBrush x:Key="PulsePurpleBrush" Color="#A855F7" />
+                    <SolidColorBrush x:Key="PulseWarningBrush" Color="#FFB300" />
+                    <SolidColorBrush x:Key="PulseDangerBrush" Color="#FF6B6B" />
+                    <SolidColorBrush x:Key="PulseBackdropFallbackBrush" Color="#202020" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="PulseAccentPrimaryBrush" Color="#007A63" />
+                    <SolidColorBrush x:Key="PulseAccentSecondaryBrush" Color="#0369A1" />
+                    <SolidColorBrush x:Key="PulseBlueBrush" Color="#0066CC" />
+                    <SolidColorBrush x:Key="PulseEmeraldBrush" Color="#047857" />
+                    <SolidColorBrush x:Key="PulsePurpleBrush" Color="#7E22CE" />
+                    <SolidColorBrush x:Key="PulseWarningBrush" Color="#B45309" />
+                    <SolidColorBrush x:Key="PulseDangerBrush" Color="#DC2626" />
+                    <SolidColorBrush x:Key="PulseBackdropFallbackBrush" Color="#F3F3F3" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <converters:BytesDisplayConverter x:Key="BytesDisplayConverter" xmlns:converters="using:Watts.Converters" />
+            <converters:StringFormatConverter x:Key="StringFormatConverter" xmlns:converters="using:Watts.Converters" />
+            <converters:PercentToColorBrushConverter x:Key="PercentToColorBrushConverter" xmlns:converters="using:Watts.Converters" />
+            <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" xmlns:converters="using:Watts.Converters" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

@@ -1,6 +1,6 @@
-# Wrenone Watts — Data Sources, Silicon Telemetry & Physics Manifesto
+# Watts — Data Sources, Silicon Telemetry & Physics Manifesto
 
-This document details the authoritative Windows Kernel APIs, Silicon Energy Metering Interfaces (EMI), Performance Counters (PDH), vendor drivers (NVML / ADL / IGCL), signal-processing filters, and electrical engineering models utilized by Wrenone Watts.
+This document details the authoritative Windows Kernel APIs, Silicon Energy Metering Interfaces (EMI), Performance Counters (PDH), vendor drivers (NVML / ADL / IGCL), signal-processing filters, and electrical engineering models utilized by Watts.
 
 ---
 
@@ -24,7 +24,7 @@ This document details the authoritative Windows Kernel APIs, Silicon Energy Mete
 ## 2. Advanced Signal Processing & Electrical Physics
 
 ### A. Zero-Admin 64-Bit Silicon RAPL Hardware Integration (Windows EMI)
-Instead of relying solely on Ring-0 drivers blocked by Windows 11 HVCI / Vulnerable Driver Blocklists, Wrenone Watts queries the Windows Energy Metering Interface (`Energy Meter` counter set) using 64-bit integer `NextSample().RawValue` picowatt-hour ($10^{-12}\text{ Wh}$) accumulators:
+Instead of relying solely on Ring-0 drivers blocked by Windows 11 HVCI / Vulnerable Driver Blocklists, Watts queries the Windows Energy Metering Interface (`Energy Meter` counter set) using 64-bit integer `NextSample().RawValue` picowatt-hour ($10^{-12}\text{ Wh}$) accumulators:
 $$P_{\text{pkg}}(t) = \frac{(E_{\text{pWh}}(t_i) - E_{\text{pWh}}(t_{i-1})) \times 3.6 \times 10^{-9}}{\Delta t}$$
 Because the on-die RAPL accumulator integrates energy in silicon at ~1 kHz, transient micro-bursts occurring *between* UI polling ticks are captured with **zero Nyquist sampling aliasing**.
 
@@ -34,7 +34,7 @@ Real ATX/SFX switch-mode power supplies do **not** exhibit flat conversion effic
 - **Peak Sweet-Spot ($L \approx 45\%\text{--}55\%$):** Peak efficiency (**90.5%** Gold, **92.3%** Platinum, **94.2%** Titanium).
 - **Full Load ($L \to 100\%$):** Quadratic $I^2R$ MOSFET and transformer winding conduction losses cause a 2%–3.5% efficiency droop.
 
-Wrenone Watts evaluates a continuous piecewise-nonlinear curve parameterized by the user's **80 PLUS Certification Tier** and **PSU Rated Capacity (W)**.
+Watts evaluates a continuous piecewise-nonlinear curve parameterized by the user's **80 PLUS Certification Tier** and **PSU Rated Capacity (W)**.
 
 ### C. 1D Innovation-Gated Adaptive Kalman Filter
 All live gauges and charts pass through `AdaptiveKalmanSmoother`, an innovation-gated 1D Kalman filter:
@@ -43,7 +43,7 @@ $$K_k = \frac{P_{k-1} + Q_k}{P_{k-1} + Q_k + R}, \quad \hat{x}_k = \hat{x}_{k-1}
 At idle/steady state, tight measurement variance $R$ eliminates sensor jitter; on sudden workload transitions, $Q_k$ expands quadratically so telemetry snaps to the true hardware value within 1–2 samples without lag.
 
 ### D. 2-Point Wall-Meter Calibration Solver
-Given uncalibrated modeled wall readings $(x_{\text{idle}}, x_{\text{load}})$ and physical wall-meter readings $(y_{\text{idle}}, y_{\text{load}})$, Wrenone Watts solves the exact linear system:
+Given uncalibrated modeled wall readings $(x_{\text{idle}}, x_{\text{load}})$ and physical wall-meter readings $(y_{\text{idle}}, y_{\text{load}})$, Watts solves the exact linear system:
 $$S = \frac{y_{\text{load}} - y_{\text{idle}}}{x_{\text{load}} - x_{\text{idle}}}, \quad O = y_{\text{idle}} - S \cdot x_{\text{idle}}$$
 
 ### E. Energy Conservation & Local-Timezone Persistence
