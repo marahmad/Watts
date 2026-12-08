@@ -142,13 +142,6 @@ public sealed partial class InfoHint : UserControl
             return themeBrush;
         }
 
-        if (Application.Current?.Resources != null &&
-            Application.Current.Resources.TryGetValue(resourceKey, out var appObj) &&
-            appObj is Brush appBrush)
-        {
-            return appBrush;
-        }
-
         return new SolidColorBrush(isLight ? lightFallback : darkFallback);
     }
 }

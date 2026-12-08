@@ -74,6 +74,13 @@ class Program
             : (!string.IsNullOrWhiteSpace(envArtifacts) ? envArtifacts : Path.Combine(repoRoot, "TestResults", "e2e"));
         Directory.CreateDirectory(artifactsDir);
 
+        string settingsPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Watts",
+            "settings.json");
+        bool settingsExisted = File.Exists(settingsPath);
+        byte[]? settingsBackup = settingsExisted ? File.ReadAllBytes(settingsPath) : null;
+
         using var automation = new UIA3Automation();
 
         var processes = Process.GetProcessesByName("Watts");
@@ -319,11 +326,38 @@ class Program
                 {
                     if (!app.HasExited)
                     {
+                        int pid = app.ProcessId;
                         app.Kill();
+                        try
+                        {
+                            using var proc = Process.GetProcessById(pid);
+                            proc.WaitForExit(3000);
+                        }
+                        catch { }
                     }
                 }
                 catch { }
                 app.Dispose();
+            }
+
+            try
+            {
+                if (settingsBackup != null)
+                {
+                    string? dir = Path.GetDirectoryName(settingsPath);
+                    if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                    File.WriteAllBytes(settingsPath, settingsBackup);
+                    Console.WriteLine($"Restored original settings.json ({settingsBackup.Length} bytes).");
+                }
+                else if (!settingsExisted && File.Exists(settingsPath))
+                {
+                    File.Delete(settingsPath);
+                    Console.WriteLine("Removed temporary settings.json created during E2E test.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"WARNING: Failed restoring settings.json: {ex.Message}");
             }
         }
     }

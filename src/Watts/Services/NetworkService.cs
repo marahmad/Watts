@@ -13,6 +13,33 @@ public class NetworkService : INetworkService
     private bool _isDisposed;
     private readonly Dictionary<string, (long BytesRecv, long BytesSent, DateTime Timestamp)> _previousStats = new();
 
+    private static readonly string[] FilterOrShimTokens =
+    {
+        "LightWeight Filter",
+        "QoS Packet Scheduler",
+        "WFP Native MAC",
+        "WFP 802.3",
+        "Filter-0000",
+        "Npcap Packet Driver",
+        "MAC Layer LightWeight"
+    };
+
+    /// <summary>
+    /// Returns true for Windows NDIS lightweight filter / QoS shims that mirror physical NIC counters.
+    /// </summary>
+    internal static bool IsFilterOrShimAdapter(string? name, string? description)
+    {
+        foreach (string token in FilterOrShimTokens)
+        {
+            if ((!string.IsNullOrEmpty(name) && name.Contains(token, StringComparison.OrdinalIgnoreCase)) ||
+                (!string.IsNullOrEmpty(description) && description.Contains(token, StringComparison.OrdinalIgnoreCase)))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public NetworkService(ILogger<NetworkService> logger)
     {
         _logger = logger;
@@ -37,8 +64,10 @@ public class NetworkService : INetworkService
                 {
                     try
                     {
-                        // Skip loopback and tunnel
+                        // Skip loopback, tunnel, and NDIS lightweight filter/QoS shims that mirror physical NIC counters
                         if (ni.NetworkInterfaceType is NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel)
+                            continue;
+                        if (IsFilterOrShimAdapter(ni.Name, ni.Description))
                             continue;
 
                         activeIds.Add(ni.Id);

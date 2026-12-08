@@ -85,6 +85,9 @@ public class ServiceResilienceTests
         Assert.NotNull(snap);
         Assert.True(double.IsFinite(snap.TotalBytesReceivedPerSec) && snap.TotalBytesReceivedPerSec >= 0.0);
         Assert.True(double.IsFinite(snap.TotalBytesSentPerSec) && snap.TotalBytesSentPerSec >= 0.0);
+        Assert.All(snap.Adapters, adapter =>
+            Assert.False(NetworkService.IsFilterOrShimAdapter(adapter.Name, adapter.Description),
+                $"Filter/shim adapter '{adapter.Name}' ({adapter.Description}) should be excluded."));
 
         svc.Dispose();
         svc.Dispose();
@@ -92,6 +95,20 @@ public class ServiceResilienceTests
         var afterDispose = svc.GetSnapshot();
         Assert.NotNull(afterDispose);
         Assert.Equal(0.0, afterDispose.TotalBytesReceivedPerSec);
+    }
+
+    [Theory]
+    [InlineData("Ethernet-WFP Native MAC Layer LightWeight Filter-0000", "Realtek PCIe GbE Family Controller-WFP Native MAC Layer LightWeight Filter-0000", true)]
+    [InlineData("Ethernet-QoS Packet Scheduler-0000", "Realtek PCIe GbE Family Controller-QoS Packet Scheduler-0000", true)]
+    [InlineData("Ethernet-WFP 802.3 MAC Layer LightWeight Filter-0000", "Realtek PCIe GbE Family Controller-WFP 802.3 MAC Layer LightWeight Filter-0000", true)]
+    [InlineData("Ethernet-Npcap Packet Driver (NPCAP)-0000", "Realtek PCIe GbE Family Controller-Npcap Packet Driver (NPCAP)-0000", true)]
+    [InlineData("Ethernet", "Realtek PCIe GbE Family Controller", false)]
+    [InlineData("Wi-Fi", "Intel(R) Wi-Fi 6 AX200 160MHz", false)]
+    [InlineData("Tailscale", "Tailscale Tunnel", false)]
+    [InlineData("wg0", "WireGuard Tunnel", false)]
+    public void NetworkService_IsFilterOrShimAdapter_ExcludesOnlyNdisFilterShims(string name, string description, bool expectedFiltered)
+    {
+        Assert.Equal(expectedFiltered, NetworkService.IsFilterOrShimAdapter(name, description));
     }
 
     [Fact]

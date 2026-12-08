@@ -14,8 +14,8 @@ Download the latest release directly from [**GitHub Releases**](https://github.c
 
 | Distribution | Artifact | Notes |
 | :--- | :--- | :--- |
-| **Windows x64 Installer** *(Recommended)* | [**`Watts-v2.1.0-Setup-win-x64.exe`**](https://github.com/marahmad/Watts/releases/latest) | Single-file self-contained **Inno Setup 6** installer (Start Menu & optional Desktop shortcuts + standard Windows uninstaller; recommended for most users). |
-| **Portable ZIP** | [**`Watts-v2.1.0-win-x64-portable.zip`**](https://github.com/marahmad/Watts/releases/latest) | Self-contained portable archive — extract the **entire folder** (keeping companion DLLs, `resources.pri`, and `Assets\` together), then run **`Watts.exe`**; zero `.NET 9` or Windows App Runtime installation required. |
+| **Windows x64 Installer** *(Recommended)* | [**`Watts-v2.1.0-Setup-win-x64.exe`**](https://github.com/marahmad/Watts/releases/download/v2.1.0/Watts-v2.1.0-Setup-win-x64.exe) | Single-file self-contained **Inno Setup 6** installer (Start Menu & optional Desktop shortcuts + standard Windows uninstaller; recommended for most users). |
+| **Portable ZIP** | [**`Watts-v2.1.0-win-x64-portable.zip`**](https://github.com/marahmad/Watts/releases/download/v2.1.0/Watts-v2.1.0-win-x64-portable.zip) | Self-contained portable archive — extract the **entire folder** (keeping companion DLLs, `resources.pri`, and `Assets\` together), then run **`Watts.exe`**; zero `.NET 9` or Windows App Runtime installation required. |
 
 - **Zero-Admin Default Operation:** Runs out of the box without Administrator rights using HVCI-safe Windows Kernel `pWh` silicon RAPL energy meters, vendor GPU board shunts (`NVML` / `ADL` / `IGCL`), laptop battery gas-gauge shunts, and local LAN smart plugs.
 - **Optional Elevated Desktop Sensors:** Right-click → **Run as administrator** if you want Ring-0 motherboard SuperIO fan speeds and temperature sensors unlocked on desktop PCs.
@@ -30,7 +30,7 @@ Download the latest release directly from [**GitHub Releases**](https://github.c
 > Get-FileHash .\Watts-v2.1.0-win-x64-portable.zip -Algorithm SHA256
 > ```
 >
-> Compare the printed `Hash` (case-insensitive) with `Watts-v2.1.0-Setup-win-x64.exe.sha256` or `Watts-v2.1.0-win-x64-portable.zip.sha256`.
+> Compare the printed `Hash` (case-insensitive) with [`Watts-v2.1.0-Setup-win-x64.exe.sha256`](https://github.com/marahmad/Watts/releases/download/v2.1.0/Watts-v2.1.0-Setup-win-x64.exe.sha256) or [`Watts-v2.1.0-win-x64-portable.zip.sha256`](https://github.com/marahmad/Watts/releases/download/v2.1.0/Watts-v2.1.0-win-x64-portable.zip.sha256).
 
 ---
 

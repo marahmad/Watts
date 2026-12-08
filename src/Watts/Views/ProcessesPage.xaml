@@ -89,6 +89,9 @@
             <ListView ItemsSource="{x:Bind ViewModel.ProcessItems, Mode=OneWay}"
                       SelectedItem="{x:Bind ViewModel.SelectedProcess, Mode=TwoWay}"
                       SelectionMode="Single">
+                <ListView.ItemContainerTransitions>
+                    <TransitionCollection />
+                </ListView.ItemContainerTransitions>
                 <ListView.ItemContainerStyle>
                     <Style TargetType="ListViewItem">
                         <Setter Property="HorizontalContentAlignment" Value="Stretch" />

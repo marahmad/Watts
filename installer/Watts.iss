@@ -16,6 +16,7 @@
 AppId={{8D4F5B84-21C7-4A4E-B8DE-0E5F93D1A120}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
+VersionInfoVersion={#MyAppVersion}.0
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL=https://github.com/marahmad/Watts/issues
@@ -48,6 +49,15 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+
+[InstallDelete]
+Type: files; Name: "{app}\WrenoneWatts.exe"
+Type: files; Name: "{app}\WrenoneWatts.dll"
+Type: files; Name: "{app}\WrenoneWatts.pri"
+Type: files; Name: "{app}\WrenoneWatts.deps.json"
+Type: files; Name: "{app}\WrenoneWatts.runtimeconfig.json"
+Type: files; Name: "{group}\Wrenone Watts.lnk"
+Type: files; Name: "{autodesktop}\Wrenone Watts.lnk"
 
 [Files]
 Source: "..\publish\{#MyRuntime}\*"; DestDir: "{app}"; Excludes: "*.pdb"; Flags: ignoreversion recursesubdirs createallsubdirs
